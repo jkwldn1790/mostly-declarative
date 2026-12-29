@@ -27,8 +27,8 @@ jobs:
       - run: make verify test
       - name: Verify container
         run: |
-          docker build -t platform-pragmatist .
-          docker run --rm --read-only --tmpfs /tmp --cap-drop=ALL platform-pragmatist -t
+          docker build -t mostly-declarative .
+          docker run --rm --read-only --tmpfs /tmp --cap-drop=ALL mostly-declarative -t
       - name: Check external links
         if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
         run: CHECK_EXTERNAL=1 npx playwright test links.spec.ts

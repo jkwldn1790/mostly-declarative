@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-Platform Pragmatist is a blog/content site built on **Astroplate** (Astro v7 + Tailwind CSS v4 + TypeScript). It uses Astro's content collections for Markdown/MDX content, React for interactive components, and deploys to Netlify.
+Mostly Declarative is a blog/content site built on **Astroplate** (Astro v7 + Tailwind CSS v4 + TypeScript). It uses Astro's content collections for Markdown/MDX content, React for interactive components, and deploys to Netlify.
 
 ## Commands
 

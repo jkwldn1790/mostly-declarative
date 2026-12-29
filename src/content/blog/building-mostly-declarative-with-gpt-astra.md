@@ -41,7 +41,7 @@ make docker-scan
 The Make target builds the image first. Then it tells Trivy to scan the local image and exit with a failure if it finds vulnerabilities.
 
 ```shell
-trivy image --image-src docker --exit-code 1 platform-pragmatist:latest
+trivy image --image-src docker --exit-code 1 mostly-declarative:latest
 ```
 
 That local image matters. If I skip the rebuild, I can spend all afternoon editing the Dockerfile and scanning yesterday’s work.
