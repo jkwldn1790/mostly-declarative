@@ -30,7 +30,7 @@ The next line of questioning I thought was especially useful for understanding m
 
 ## Getting the site ready to ship
 
-Once I had a name the rest of the site came together pretty easily, but its my opinion that its just too easy to fix vulnerabilities with the help of AI, so before launch all vulnerabilities should be patched. 
+Once I had landed on a name the rest of the site came together pretty easily, but a nice-looking webpage on localhost is a far cry from a production-ready site. 
 
 In the past I've used Trivy to scan for vulnerabilities, so in this case I ask Codex to continue to patch the site until all vulnerabilities are remediated. 
 
