@@ -1,5 +1,5 @@
 ---
-title: "How I Built 'Mostly Declarative' with GPT Astra 6.3"
+title: "I Let AI Name My Blog"
 description: "How a podcast got me back to a blog I’d shelved, and how I used GPT Astra 6.3 to name it, illustrate it and get it ready to ship."
 date: 2026-12-23T12:00:00Z
 author: "Jake Walden"
@@ -76,7 +76,7 @@ await page.goto("/");
 await page.getByRole("link", { name: /read the latest/i }).click();
 await expect(page).toHaveURL("/blog/building-mostly-declarative-with-gpt-astra");
 await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-  "How I Built 'Mostly Declarative' with GPT Astra 6.3",
+  "I Let AI Name My Blog",
 );
 ```
 
