@@ -17,7 +17,7 @@ PREVIEW_PORT ?= 4322
         preview-status check build audit verify format docker-build docker-run docker-scan
 
 help: ## List available commands
-	@awk 'BEGIN {print "Operational Hazard\n"} /^[a-z0-9-]+:.*## / {split($$0, a, "## "); sub(/:.*/, "", $$0); printf "  make %-21s %s\n", $$0, a[2]}' $(MAKEFILE_LIST)
+	@awk 'BEGIN {print "Mostly Declarative\n"} /^[a-z0-9-]+:.*## / {split($$0, a, "## "); sub(/:.*/, "", $$0); printf "  make %-21s %s\n", $$0, a[2]}' $(MAKEFILE_LIST)
 
 install: ## Install locked dependencies
 	npm ci
@@ -81,10 +81,10 @@ format: ## Rewrite source files with Prettier
 	npm run format
 
 docker-build: ## Build the local container image
-	docker build -t platform-pragmatist .
+	docker build -t mostly-declarative .
 
 docker-run: docker-build ## Build and serve the container on localhost:3000 (Ctrl+C to stop)
-	docker run --rm --read-only --tmpfs /tmp --cap-drop=ALL --security-opt=no-new-privileges -p 127.0.0.1:3000:8080 platform-pragmatist
+	docker run --rm --read-only --tmpfs /tmp --cap-drop=ALL --security-opt=no-new-privileges -p 127.0.0.1:3000:8080 mostly-declarative
 
 docker-scan: docker-build ## Scan the rebuilt runtime image with Trivy
-	trivy image --image-src docker --exit-code 1 platform-pragmatist:latest
+	trivy image --image-src docker --exit-code 1 mostly-declarative:latest

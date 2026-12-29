@@ -60,13 +60,10 @@ const emphasis = banner.title.lastIndexOf(" ") + 1;
   }
   .byline::before {
     content: "";
-    width: 2.7em;
+    width: 2.25em;
     height: 1em;
-    background: repeating-linear-gradient(
-      -60deg,
-      var(--color-tangerine) 0 5px,
-      transparent 5px 8px
-    );
+    background: var(--color-tangerine);
+    mask: url("/images/converge.svg") center / contain no-repeat;
   }
   .byline:hover,
   .strip a:hover {
@@ -75,7 +72,7 @@ const emphasis = banner.title.lastIndexOf(" ") + 1;
   }
   h1 {
     font-size: min(12.2vw, 6rem);
-    text-wrap: initial;
+    text-wrap: balance;
     line-height: 1.04;
     margin: 0.24em 0;
     letter-spacing: -0.01em;
