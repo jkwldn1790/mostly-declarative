@@ -1,0 +1,87 @@
+name: Backlog manager
+on:
+  issues:
+    types: [opened, edited, reopened]
+  workflow_dispatch:
+    inputs:
+      issue_number:
+        description: Issue to rate (blank rates every open issue without a rating)
+        required: false
+        type: number
+
+permissions: {}
+
+concurrency:
+  group: backlog-manager-${{ github.event.issue.number || inputs.issue_number || 'backfill' }}
+  cancel-in-progress: true
+
+jobs:
+  # Reads untrusted issue text, so it has no write access.
+  rate:
+    # The repo is public: don't let strangers' issues spend API credit.
+    # Rate those by running the workflow manually.
+    if: github.event_name == 'workflow_dispatch' || contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.issue.author_association)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      issues: read
+    outputs:
+      ratings: ${{ steps.claude.outputs.structured_output }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: anthropics/claude-code-action@bbf0250c9672175517039bce8e01e0ec1dfc7b23 # v1
+        id: claude
+        env:
+          GH_TOKEN: ${{ github.token }}
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          github_token: ${{ github.token }}
+          prompt: /backlog-manager ${{ github.event.issue.number || inputs.issue_number || '' }} preview
+          # "default" mode denies anything not listed in --allowedTools.
+          claude_args: |
+            --model claude-opus-5-6
+            --max-turns 100
+            --permission-mode default
+            --allowedTools "Read,Grep,Glob,Bash(gh issue view:*),Bash(gh issue list:*)"
+            --json-schema '{"type":"object","properties":{"ratings":{"type":"array","items":{"type":"object","properties":{"number":{"type":"integer"},"risk":{"type":"string","enum":["low","medium","high"]},"reason":{"type":"string"}},"required":["number","risk","reason"],"additionalProperties":false}}},"required":["ratings"],"additionalProperties":false}'
+
+  label:
+    needs: rate
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    steps:
+      - name: Apply risk labels
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RATINGS: ${{ needs.rate.outputs.ratings }}
+          # Set when rating one issue: nothing else may be relabelled.
+          ONLY: ${{ github.event.issue.number || inputs.issue_number || '' }}
+        run: |
+          [ -n "$RATINGS" ] || { echo "No ratings returned"; exit 1; }
+          gh label create risk:low --color 0e8a16 --description "An agent can likely do this with light review" --force
+          gh label create risk:medium --color fbca04 --description "An agent can do this; review the result carefully" --force
+          gh label create risk:high --color d73a4a --description "A person should lead this" --force
+
+          jq -r --arg only "$ONLY" '.ratings[]
+            | select(.risk == ("low", "medium", "high"))
+            | select($only == "" or (.number | tostring) == $only)
+            | "\(.number) \(.risk)"' <<< "$RATINGS" |
+          while read -r number risk; do
+            old=$(gh issue view "$number" --json labels \
+              --jq "[.labels[].name | select(startswith(\"risk:\") and . != \"risk:$risk\")] | join(\",\")")
+            gh issue edit "$number" --add-label "risk:$risk" ${old:+--remove-label "$old"}
+            echo "#$number risk:$risk" | tee -a "$GITHUB_STEP_SUMMARY"
+          done
+
+          {
+            echo
+            echo '```'
+            jq -r '.ratings[] | "#\(.number) \(.risk): \(.reason | gsub("[\\r\\n`]"; " "))"' <<< "$RATINGS"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
