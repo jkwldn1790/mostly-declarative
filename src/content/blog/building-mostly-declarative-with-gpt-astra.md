@@ -1,5 +1,5 @@
 ---
-title: "How I Built 'Mostly Declarative' with GPT Astra 6.3"
+title: "I Let AI Name My Blog"
 description: "How a podcast got me back to a blog I’d shelved, and how I used GPT Astra 6.3 to name it, illustrate it and get it ready to ship."
 date: 2026-12-23T12:00:00Z
 author: "Jake Walden"
@@ -10,21 +10,29 @@ draft: false
 
 I’ve had this site ready to publish for a while. Something about it just didn’t feel right. The homepage looked like a dozen other tech blogs, and it didn’t give anyone much of a reason to stick around and read mine. I tinkered with it for a while, lost interest and put it on the shelf.
 
-I’m a big podcast fan, and one day I was listening to the *Startup Ideas Podcast* (which is great, by the way). They were talking about how impressed they were with the new GPT Astra 6.3 model. I figured I’d give it a shot. I had a perfectly good project sitting on the shelf.
+I happen to be a big podcast fan, and I was recently listening to the *Startup Ideas Podcast* (which is great, by the way). They were talking about how impressed they were with the new GPT Astra 6.3 model. Maybe, Astra could fix my writer's block and help me finally publish my site.
 
 ## Finding a name that fit
 
-What jumped out at me was how efficiently Astra worked. On some tasks, I got results comparable to what I’d been getting from Opus for about a third of the usage. I also found Astra more creative, which turned out to be what I needed most.
+We've all heard 'Naming is the hardest part of computing' and well just about anything. This is exactly the kind of thing that LLMs aren't really good at. It requires alot of taste to pick one, two words maximum to describe a site, product or even more difficult a brand.
 
-I used Astra to help me come up with a new name for the blog. The *mostly* in *Mostly Declarative* does a lot of work. I can tell Kubernetes exactly what I want my cluster to look like. I’ve spent enough time running platforms in production to know there’s a lot to write about in the gap between what I asked for and what actually happened.
+I'll admit, I've tried this with previous model generations but what stood out to me directly was the level of creativity I was seeing from Astra 6.3. It's hard to quantify, but the name suggestions were much better and followed a sort of ethos as opposed to the random-number-generator-like suggestions I would get before.
 
-Astra generated all the artwork on this site with very little effort on my part. That stack of servers on the homepage with the orange cables tangled around it? That’s Astra’s work, too.
+Here's an example prompt:
+```
+I need a new name for this site, but before you suggest at least 5 names ask me some clarifying questions to get a sense of the direction.
+```
+Codex then responds by asking what's making me reconsider the name. *Is it too niche, too technical, hard to remember, or something else?*, which is a great start to helping me understand exactly what it is I'm going for.
+
+Then Codex asks me *What personality should the name have?*, now we're starting to dig into preferences that could have a significant influence on the rest of the conversation. 
+
+The next line of questioning I thought was especially useful for understanding market saturation; domain availability, existing blogs, newsletters or podcasts. Now, I can be sure whichever name that I choose won't be conflicting with other publications and I won't be surprised when attempting to register the domain.
 
 ## Getting the site ready to ship
 
-With the homepage sorted out, I asked Astra to help me clear the findings from Trivy, an open-source scanner. The interesting part was where the fixes belonged. I could have updated every JavaScript dependency in the build and still shipped the same vulnerable Alpine packages.
+Once I had landed on a name the rest of the site came together pretty easily, but a nice-looking webpage on localhost is a far cry from a production-ready site. 
 
-The Dockerfile builds the site in one stage. A second stage starts with Nginx on Alpine and copies in the generated files. That’s the image that serves this page. The fix fit on one line in the Nginx stage.
+In the past I've used Trivy to scan for vulnerabilities, so in this case I ask Codex to continue to patch the site until all vulnerabilities are remediated. 
 
 ```dockerfile
 RUN apk upgrade --no-cache busybox busybox-binsh ssl_client zlib
@@ -76,7 +84,7 @@ await page.goto("/");
 await page.getByRole("link", { name: /read the latest/i }).click();
 await expect(page).toHaveURL("/blog/building-mostly-declarative-with-gpt-astra");
 await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-  "How I Built 'Mostly Declarative' with GPT Astra 6.3",
+  "I Let AI Name My Blog",
 );
 ```
 
