@@ -9,9 +9,7 @@ on:
         required: false
         type: number
 
-permissions:
-  id-token: write
-  contents: read
+permissions: {}
 
 concurrency:
   group: backlog-manager-${{ github.event.issue.number || inputs.issue_number || 'backfill' }}
@@ -28,16 +26,10 @@ jobs:
     permissions:
       contents: read
       issues: read
+      id-token: write # lets the action sign in with workload identity federation
     outputs:
       ratings: ${{ steps.claude.outputs.structured_output }}
     steps:
-      - name: Fetch GitHub OIDC token
-        uses: actions/github-script@v8
-        with:
-          script: |
-            const token = await core.getIDToken('https://api.anthropic.com');
-            core.setSecret(token);
-            core.exportVariable('JWT', token);    
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
@@ -46,7 +38,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         with:
-          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          anthropic_federation_rule_id: fdrl_01EocHZaC8jSGQDUXRUusWiv
+          anthropic_organization_id: 80f66239-1c73-481f-90db-3dc71c67f4bd
+          anthropic_service_account_id: svac_01GWZspYnknXEDoCsYQJiosb
+          anthropic_workspace_id: wrkspc_019tEbfeqV5gz9LjC9iZwfaL
           github_token: ${{ github.token }}
           prompt: /backlog-manager ${{ github.event.issue.number || inputs.issue_number || '' }} preview
           # "default" mode denies anything not listed in --allowedTools.
