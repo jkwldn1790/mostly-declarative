@@ -51,6 +51,13 @@ jobs:
             --permission-mode default
             --allowedTools "Read,Grep,Glob,Bash(gh issue view:*),Bash(gh issue list:*)"
             --json-schema '{"type":"object","properties":{"ratings":{"type":"array","items":{"type":"object","properties":{"number":{"type":"integer"},"risk":{"type":"string","enum":["low","medium","high"]},"reason":{"type":"string"}},"required":["number","risk","reason"],"additionalProperties":false}}},"required":["ratings"],"additionalProperties":false}'
+      # The action hides error text. Print only the failed result, not the
+      # transcript, which holds issue content.
+      - name: Show why Claude failed
+        if: failure()
+        run: |
+          jq '.[] | select(.type == "result" and .is_error) | {api_error_status, result, errors}' \
+            "$RUNNER_TEMP/claude-execution-output.json"
 
   label:
     needs: rate
